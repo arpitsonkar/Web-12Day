@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <title>12-Day Study Sprint | 9–20 Dec 2026</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121d2e;
+      --panel-2: #18263a;
+      --line: #26364d;
+      --text: #eef4ff;
+      --muted: #9aabc2;
+      --accent: #75a7ff;
+      --accent-2: #9b8cff;
+      --green: #53d6a0;
+      --yellow: #f4c96b;
+      --danger: #ff8585;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: radial-gradient(ellipse at top left, #172943 0, var(--bg) 46%, #090f19 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    .wrap { width: min(900px, 100%); margin: 0 auto; padding: 22px 15px 48px; }
+    .hero {
+      padding: 23px 21px;
+      border: 1px solid #30435f;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(37,61,94,.95), rgba(24,34,57,.96) 58%, rgba(54,43,91,.75));
+      box-shadow: 0 18px 55px rgba(0,0,0,.22);
+      overflow: hidden;
+      position: relative;
+    }
+    .eyebrow { color: #b8cced; font-size: .76rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 7px 0 5px; font-size: clamp(1.65rem, 5vw, 2.35rem); line-height: 1.12; letter-spacing: -.035em; }
+    .sub { color: #c1cee1; margin: 8px 0 0; font-size: .95rem; }
+    .hero-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:17px; }
+    .pill { border:1px solid rgba(206,221,247,.2); background:rgba(9,17,31,.28); color:#e2ecff; padding:7px 11px; border-radius:999px; font-size:.78rem; }
+    .stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:15px 0; }
+    .stat { background:rgba(18,29,46,.94); border:1px solid var(--line); border-radius:16px; padding:13px 14px; min-width:0; }
+    .stat-label { color:var(--muted); font-size:.76rem; }
+    .stat-value { font-size:1.42rem; font-weight:800; margin-top:3px; letter-spacing:-.03em; }
+    .stat small { color:var(--muted); font-size:.72rem; }
+    .progress-track { height:8px; background:#26364d; border-radius:20px; overflow:hidden; margin-top:9px; }
+    .progress-fill { height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--green)); border-radius:20px; transition:width .2s ease; }
+    .toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:15px 0 12px; }
+    button, .file-label {
+      border:1px solid #3a506e; border-radius:12px; background:#1a2a41; color:var(--text);
+      padding:10px 12px; font:inherit; font-size:.83rem; font-weight:700; cursor:pointer;
+    }
+    button:hover, .file-label:hover { filter:brightness(1.15); }
+    button.primary { background:#315a94; border-color:#4778b7; }
+    button.danger { color:#ffc1c1; border-color:#70434a; background:#35202a; }
+    button:focus-visible, .file-label:focus-within, input:focus-visible + span { outline:2px solid var(--accent); outline-offset:3px; }
+    #saveStatus { color:var(--muted); font-size:.75rem; margin-left:auto; }
+    .notice { border:1px solid #66552e; background:rgba(76,58,20,.22); color:#f5dfaa; padding:12px 14px; border-radius:14px; font-size:.83rem; margin:12px 0 17px; }
+    .section-title { display:flex; justify-content:space-between; align-items:end; gap:12px; margin:20px 2px 10px; }
+    .section-title h2 { margin:0; font-size:1.12rem; }
+    .section-title span { color:var(--muted); font-size:.77rem; }
+    .day-card { border:1px solid var(--line); border-radius:17px; background:rgba(18,29,46,.95); margin:10px 0; overflow:hidden; }
+    .day-card[ data-complete="true"] { border-color:#31765f; }
+    .day-head { list-style:none; cursor:pointer; display:flex; align-items:center; gap:12px; padding:14px 14px; }
+    .day-head::-webkit-details-marker { display:none; }
+    .day-num { width:42px; height:42px; flex:0 0 42px; border-radius:13px; display:grid; place-items:center; background:#223752; color:#d6e6ff; font-weight:900; }
+    .day-title { min-width:0; flex:1; }
+    .day-title strong { display:block; font-size:.96rem; }
+    .day-title small { color:var(--muted); font-size:.75rem; }
+    .day-pct { text-align:right; min-width:52px; color:#cbd9ed; font-weight:800; font-size:.87rem; }
+    .day-body { padding:0 13px 14px; }
+    .day-progress { height:6px; background:#26364d; border-radius:20px; overflow:hidden; margin:0 2px 13px; }
+    .day-progress > div { height:100%; background:linear-gradient(90deg,var(--accent),var(--green)); width:0; }
+    .task-group { background:rgba(24,38,58,.72); border:1px solid #273950; border-radius:13px; margin-top:9px; padding:11px 11px 7px; }
+    .group-title { display:flex; justify-content:space-between; gap:8px; align-items:center; font-weight:800; font-size:.83rem; margin:0 0 7px; }
+    .group-title em { color:var(--muted); font-style:normal; font-size:.72rem; font-weight:600; }
+    .task { display:flex; align-items:flex-start; gap:10px; padding:8px 1px; border-top:1px solid rgba(95,119,148,.16); cursor:pointer; }
+    .task:first-of-type { border-top:0; }
+    .task input { width:19px; height:19px; accent-color:var(--green); flex:0 0 19px; margin:1px 0 0; cursor:pointer; }
+    .task-text { font-size:.85rem; flex:1; }
+    .task-text small { display:block; color:var(--muted); font-size:.72rem; margin-top:1px; }
+    .task input:checked + .task-text { color:#9bb4ab; text-decoration:line-through; text-decoration-color:#5d9b86; }
+    .empty-note { text-align:center; color:var(--muted); padding:15px; }
+    .footer { color:var(--muted); font-size:.74rem; line-height:1.6; margin-top:22px; padding:14px 3px 0; border-top:1px solid var(--line); }
+    .hidden { display:none !important; }
+    @media (min-width:620px) { .stats { grid-template-columns:repeat(4,minmax(0,1fr)); } .wrap { padding-top:30px; } .hero { padding:29px; } }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none !important; scroll-behavior:auto !important; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Your focused study plan</div>
+      <h1>12-Day Study Sprint</h1>
+      <p class="sub">Wednesday, 9 December – Sunday, 20 December 2026</p>
+      <div class="hero-row">
+        <span class="pill">12 days</span>
+        <span class="pill">24 Full Mocks</span>
+        <span class="pill">48 GS Mocks</span>
+        <span class="pill">Daily Maths + GS Lecture</span>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="Overall progress">
+      <div class="stat"><div class="stat-label">Overall completion</div><div class="stat-value" id="overallPct">0%</div><div class="progress-track"><div class="progress-fill" id="overallBar"></div></div><small id="overallCount">0 / 132 tasks</small></div>
+      <div class="stat"><div class="stat-label">Full mock tests</div><div class="stat-value" id="fullCount">0 / 24</div><small>2 every day</small></div>
+      <div class="stat"><div class="stat-label">GS mock tests</div><div class="stat-value" id="gsCount">0 / 48</div><small>4 every day</small></div>
+      <div class="stat"><div class="stat-label">Daily study tasks</div><div class="stat-value" id="dailyCount">0 / 60</div><small>CA + GS lecture + Maths</small></div>
+    </section>
+
+    <div class="toolbar">
+      <button class="primary" id="backupBtn" type="button">Download backup</button>
+      <label class="file-label" for="restoreFile">Restore backup</label>
+      <input class="hidden" id="restoreFile" type="file" accept="application/json,.json" />
+      <button id="expandBtn" type="button">Expand all days</button>
+      <button class="danger" id="resetBtn" type="button">Reset all progress</button>
+      <span id="saveStatus" role="status" aria-live="polite">Autosave ready</span>
+    </div>
+
+    <div class="notice"><strong>Time check:</strong> Your Current Affairs items total 2 hours 30 minutes per day (1-hour video + 1-hour mock practice + 30-minute book revision), not 2 hours. All three items are included separately so none gets missed.</div>
+
+    <div class="section-title">
+      <h2>Daily checklist</h2>
+      <span>Tick each task when completed</span>
+    </div>
+    <section id="days" aria-label="Daily targets"></section>
+
+    <footer class="footer">
+      Progress is automatically saved in this browser on this device. Use <strong>Download backup</strong> to keep a separate copy or move progress to another browser/device; use <strong>Restore backup</strong> to load it again. The HTML file itself is not rewritten by the browser.
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'studySprint_2026-12-09_to_2026-12-20_v1';
+      const start = new Date(Date.UTC(2026, 11, 9));
+      const subjects = ['Polity', 'History', 'Geography', 'Computer', 'Static GK', 'Economics', 'Science'];
+      const tasksForDay = (dayIndex) => {
+        const lectureSubject = subjects[dayIndex % subjects.length];
+        return [
+          { id:'full-1', group:'Mock targets', title:'Full Mock 1', note:'Complete one full mock test' },
+          { id:'full-2', group:'Mock targets', title:'Full Mock 2', note:'Complete one full mock test' },
+          { id:'gs-1', group:'Mock targets', title:'GS Mock 1' },
+          { id:'gs-2', group:'Mock targets', title:'GS Mock 2' },
+          { id:'gs-3', group:'Mock targets', title:'GS Mock 3' },
+          { id:'gs-4', group:'Mock targets', title:'GS Mock 4' },
+          { id:'ca-video', group:'Current Affairs', title:'Video lecture – 1 hour' },
+          { id:'ca-practice', group:'Current Affairs', title:'Mock practice – 1 hour' },
+          { id:'ca-book', group:'Current Affairs', title:'CA book revision – 30 minutes' },
+          { id:'gs-lecture', group:'GS marathon lecture', title:`${lectureSubject} – 1 marathon lecture`, note:'One GS lecture for the day' },
+          { id:'maths', group:'Maths – new topics', title:'Study new Maths topics – 2 hours' }
+        ];
+      };
+      const days = Array.from({length:12}, (_, i) => {
+        const d = new Date(start.getTime() + i * 86400000);
+        const dateKey = d.toISOString().slice(0,10);
+        return { index:i, dateKey, date:d, tasks:tasksForDay(i) };
+      });
+      let state = { version:1, progress:{} };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.version === 1 && parsed.progress && typeof parsed.progress === 'object') state = parsed;
+        } catch (err) {
+          setSaveStatus('Browser storage unavailable');
+        }
+      }
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          setSaveStatus('Saved automatically');
+        } catch (err) {
+          setSaveStatus('Save failed – download a backup');
+        }
+      }
+      function setSaveStatus(message) {
+        const el = document.getElementById('saveStatus');
+        if (el) el.textContent = message;
+      }
+      function isDone(dateKey, taskId) { return state.progress?.[dateKey]?.[taskId] === true; }
+      function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+      function dayLabel(d) {
+        return new Intl.DateTimeFormat('en-IN', { weekday:'long', day:'numeric', month:'short', year:'numeric', timeZone:'UTC' }).format(d);
+      }
+      function renderDays() {
+        const root = document.getElementById('days');
+        root.innerHTML = days.map((day, i) => {
+          const done = day.tasks.filter(t => isDone(day.dateKey, t.id)).length;
+          const pct = Math.round(done / day.tasks.length * 100);
+          const groups = ['Mock targets','Current Affairs','GS marathon lecture','Maths – new topics'];
+          const body = groups.map(group => {
+            const groupTasks = day.tasks.filter(t => t.group === group);
+            const groupDone = groupTasks.filter(t => isDone(day.dateKey,t.id)).length;
+            const hint = group === 'Mock targets' ? `${groupDone}/${groupTasks.length} completed` : group === 'Current Affairs' ? '2 hours + 30-minute revision' : group === 'GS marathon lecture' ? '1 per day' : '2 hours per day';
+            return `<div class="task-group"><div class="group-title"><span>${esc(group)}</span><em>${esc(hint)}</em></div>${groupTasks.map(task => {
+              const checked = isDone(day.dateKey,task.id) ? 'checked' : '';
+              return `<label class="task"><input type="checkbox" data-date="${day.dateKey}" data-task="${task.id}" ${checked}><span class="task-text">${esc(task.title)}${task.note ? `<small>${esc(task.note)}</small>` : ''}</span></label>`;
+            }).join('')}</div>`;
+          }).join('');
+          return `<details class="day-card" data-day="${day.dateKey}" ${i===0 ? 'open' : ''}><summary class="day-head"><span class="day-num">${String(i+1).padStart(2,'0')}</span><span class="day-title"><strong>${dayLabel(day.date)}</strong><small>${done} of ${day.tasks.length} tasks completed</small></span><span class="day-pct">${pct}%</span></summary><div class="day-body"><div class="day-progress"><div style="width:${pct}%"></div></div>${body}</div></details>`;
+        }).join('');
+      }
+      function updateDay(dayKey) {
+        const day = days.find(d => d.dateKey === dayKey);
+        const card = document.querySelector(`[data-day="${dayKey}"]`);
+        if (!day || !card) return;
+        const done = day.tasks.filter(t => isDone(dayKey,t.id)).length;
+        const pct = Math.round(done / day.tasks.length * 100);
+        card.querySelector('.day-title small').textContent = `${done} of ${day.tasks.length} tasks completed`;
+        card.querySelector('.day-pct').textContent = `${pct}%`;
+        card.querySelector('.day-progress > div').style.width = `${pct}%`;
+        card.dataset.complete = String(done === day.tasks.length);
+      }
+      function updateStats() {
+        let totalDone = 0, fullDone = 0, gsDone = 0, dailyDone = 0, total = 0;
+        days.forEach(day => day.tasks.forEach(task => {
+          total++;
+          if (isDone(day.dateKey,task.id)) {
+            totalDone++;
+            if (task.id.startsWith('full-')) fullDone++;
+            else if (task.id.startsWith('gs-') && task.id !== 'gs-lecture') gsDone++;
+            else dailyDone++;
+          }
+        }));
+        const pct = Math.round(totalDone / total * 100);
+        document.getElementById('overallPct').textContent = `${pct}%`;
+        document.getElementById('overallBar').style.width = `${pct}%`;
+        document.getElementById('overallCount').textContent = `${totalDone} / ${total} tasks`;
+        document.getElementById('fullCount').textContent = `${fullDone} / 24`;
+        document.getElementById('gsCount').textContent = `${gsDone} / 48`;
+        document.getElementById('dailyCount').textContent = `${dailyDone} / 60`;
+      }
+      function render() { renderDays(); updateStats(); days.forEach(d => updateDay(d.dateKey)); }
+      document.getElementById('days').addEventListener('change', (event) => {
+        const input = event.target;
+        if (!input.matches('input[type="checkbox"][data-date][data-task]')) return;
+        const {date: dateKey, task: taskId} = input.dataset;
+        if (!state.progress[dateKey]) state.progress[dateKey] = {};
+        state.progress[dateKey][taskId] = input.checked;
+        saveState();
+        updateDay(dateKey);
+        updateStats();
+      });
+      document.getElementById('backupBtn').addEventListener('click', () => {
+        const payload = { ...state, exportedAt: new Date().toISOString(), plan: '9–20 December 2026' };
+        const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'study-sprint-progress-09-20-dec-2026.json';
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        setSaveStatus('Backup downloaded');
+      });
+      document.getElementById('restoreFile').addEventListener('change', async (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!parsed || parsed.version !== 1 || !parsed.progress || typeof parsed.progress !== 'object') throw new Error('Invalid backup');
+          const allowed = new Set(days.map(d => d.dateKey));
+          const clean = {};
+          for (const [dateKey, tasks] of Object.entries(parsed.progress)) {
+            if (!allowed.has(dateKey) || !tasks || typeof tasks !== 'object') continue;
+            const validIds = new Set(tasksForDay(days.find(d => d.dateKey === dateKey).index).map(t => t.id));
+            clean[dateKey] = {};
+            for (const [taskId, value] of Object.entries(tasks)) if (validIds.has(taskId) && value === true) clean[dateKey][taskId] = true;
+          }
+          state = {version:1, progress:clean};
+          saveState(); render();
+          setSaveStatus('Backup restored');
+        } catch (err) {
+          alert('This backup file is not valid for this study tracker.');
+        } finally { event.target.value = ''; }
+      });
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        if (!confirm('Reset all 12 days of progress? This cannot be undone unless you have downloaded a backup.')) return;
+        state = {version:1, progress:{}};
+        saveState(); render();
+        setSaveStatus('All progress reset');
+      });
+      let expanded = false;
+      document.getElementById('expandBtn').addEventListener('click', () => {
+        expanded = !expanded;
+        document.querySelectorAll('.day-card').forEach(card => card.open = expanded);
+        document.getElementById('expandBtn').textContent = expanded ? 'Collapse all days' : 'Expand all days';
+      });
+      loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
